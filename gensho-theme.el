@@ -678,7 +678,8 @@ the selected window\", which a terminal has no notion of."
   ;;   Gensho choice: minimalist.  Bold for exactly two roles:
   ;;     (1) Hierarchy / structural prominence -- headings where the
   ;;         bg plane alone cannot carry the body/heading split:
-  ;;         `org-document-title', magit-section-heading family,
+  ;;         `org-document-title', `outline-1'..`outline-8' (and the
+  ;;         Org headings that inherit them), magit-section-heading family,
   ;;         `magit-diff-file-heading' family, `deft-*',
   ;;         `line-number-current-line', `tab-bar-tab-group-current',
   ;;         `tab-line-tab-modified'.
@@ -1043,14 +1044,16 @@ the selected window\", which a terminal has no notion of."
    `(evil-snipe-first-match-face ((,class (:background ,mono0))))
 
    ;; --- Outlines (inherit font-lock-*) ---
-   `(outline-1 ((,class (:inherit font-lock-type-face))))
-   `(outline-2 ((,class (:inherit font-lock-variable-name-face))))
-   `(outline-3 ((,class (:inherit font-lock-constant-face))))
-   `(outline-4 ((,class (:inherit font-lock-builtin-face))))
-   `(outline-5 ((,class (:inherit font-lock-function-name-face))))
-   `(outline-6 ((,class (:inherit font-lock-string-face))))
-   `(outline-7 ((,class (:inherit font-lock-warning-face))))
-   `(outline-8 ((,class (:inherit font-lock-keyword-face))))
+   ;; A heading is hierarchy, and bold: the hue tells one level from the
+   ;; next, and nothing else tells a heading from the body it sits over.
+   `(outline-1 ((,class (:weight bold :inherit font-lock-type-face))))
+   `(outline-2 ((,class (:weight bold :inherit font-lock-variable-name-face))))
+   `(outline-3 ((,class (:weight bold :inherit font-lock-constant-face))))
+   `(outline-4 ((,class (:weight bold :inherit font-lock-builtin-face))))
+   `(outline-5 ((,class (:weight bold :inherit font-lock-function-name-face))))
+   `(outline-6 ((,class (:weight bold :inherit font-lock-string-face))))
+   `(outline-7 ((,class (:weight bold :inherit font-lock-warning-face))))
+   `(outline-8 ((,class (:weight bold :inherit font-lock-keyword-face))))
 
    ;; --- Org mode + extensions (rich derived faces) ---
    ;; Document
@@ -1078,6 +1081,15 @@ the selected window\", which a terminal has no notion of."
    `(org-agenda-dimmed-todo-face ((,class (:inherit font-lock-comment-face))))
 
    ;; Markup / structure
+   ;; What is written for Org rather than for the reader -- a `#+' line, the
+   ;; keyword of the document's title or author, a drawer, a property's
+   ;; name -- is one kind of secondary text, the comment's.  Org draws these
+   ;; from four faces: `shadow' for the document keywords, the comment for
+   ;; the other `#+' lines, the keyword face for properties and a copy of
+   ;; the function name for drawers.  The distinction is Org's, not one a
+   ;; reader needs, and on the ramp it would be steps a step apart, which
+   ;; read as a mismatch rather than as a difference.
+   `(org-document-info-keyword ((,class (:inherit font-lock-comment-face))))
    `(org-drawer ((,class (:inherit font-lock-comment-face))))
    `(org-special-keyword ((,class (:inherit font-lock-comment-face))))
    `(org-ellipsis ((,class (:foreground ,mono4))))
@@ -1145,6 +1157,63 @@ the selected window\", which a terminal has no notion of."
    `(org-noter-no-notes-exist-face ((,class (:foreground ,mono5 :weight bold))))
    `(deft-header-face ((,class (:inherit font-lock-builtin-face :weight bold))))
    `(deft-title-face ((,class (:inherit font-lock-constant-face :weight bold))))
+
+   ;; org-modern -- its labels are chips, drawn as the theme's other chips
+   ;; are: a mono3 field, what labels content rather than being it, under
+   ;; mono7 text (`help-key-binding', `org-column-title').  org-modern's
+   ;; own colours are fixed greys picked by `frame-background-mode', which
+   ;; here names the variant and not the surface, so on the dry variant
+   ;; they came out for a light page on dark stone: a near-white date,
+   ;; black tag text.
+   ;;
+   ;; Each kind sits one step from the next.  The time is a step above the
+   ;; date it follows, so the two read as two labels with no border
+   ;; between them.  An inactive timestamp is a step below: mono2, what is
+   ;; not current, under mono6, the text the ramp gives inactive chrome.
+   ;;
+   ;; The fill goes in `:background', and `hl-line' takes it there, as it
+   ;; does from the other chips: a date is not a state, and its text still
+   ;; reads on mono0.  What is a state is drawn the way `org-done' and the
+   ;; habit graph are, by `:inverse-video', so the band cannot take it
+   ;; off.  DONE takes `org-done' itself, as org-modern's TODO label takes
+   ;; `org-todo'.  The progress bar is a graph, like the habit one: the
+   ;; part done is a step toward fg from the part to do.
+   ;;
+   ;; The tag is not a chip.  It is `org-tag', a state indicator and so
+   ;; bold, with no fill and no hue -- a hue says what kind of thing a word
+   ;; is, and yellow, the nearest, says warning -- in mono5, the secondary
+   ;; text the comment is.  One step from the text it sits beside reads as
+   ;; a mismatch rather than as a difference.  A fill would draw it as a
+   ;; block whose size is the heading's, and one heading's is not the next
+   ;; one's.
+   ;;
+   ;; No weight on the time: bold is for hierarchy and state.  The TODO and
+   ;; DONE labels, the priority and the progress bar are state, and bold,
+   ;; not org-modern's semibold: a weight is bold or normal.  The fill of
+   ;; TODO and the priority is the colour of `org-todo' and `org-priority',
+   ;; swapped by `:inverse-video' as org-modern has it.  The two targets
+   ;; borrow DONE's label by default; they are not done, so they take a
+   ;; plain one.  Height, width and border are left to `org-modern-label',
+   ;; which org-modern sets from the font, and the font is the user's.
+   `(org-modern-date-active ((,class (:foreground ,mono7 :background ,mono3 :inherit org-modern-label))))
+   `(org-modern-time-active ((,class (:foreground ,mono7 :background ,mono4 :inherit org-modern-label))))
+   `(org-modern-date-inactive ((,class (:foreground ,mono6 :background ,mono2 :inherit org-modern-label))))
+   `(org-modern-time-inactive ((,class (:foreground ,mono6 :background ,mono3 :inherit org-modern-label))))
+   `(org-modern-tag ((,class (:foreground ,mono5 :inherit (org-tag org-modern-label)))))
+   `(org-modern-done ((,class (:weight bold :inherit (org-done org-modern-label)))))
+   `(org-modern-todo ((,class (:weight bold :inverse-video t :inherit (org-todo org-modern-label)))))
+   `(org-modern-priority ((,class (:weight bold :inverse-video t :inherit (org-priority org-modern-label)))))
+   `(org-modern-internal-target ((,class (:foreground ,mono7 :background ,mono3 :inherit org-modern-label))))
+   `(org-modern-radio-target ((,class (:foreground ,mono7 :background ,mono3 :inherit org-modern-label))))
+   `(org-modern-progress-complete ((,class (:foreground ,mono5 :background ,mono1 :weight bold :inverse-video t))))
+   `(org-modern-progress-incomplete ((,class (:foreground ,mono3 :background ,mono7 :weight bold :inverse-video t))))
+   `(org-modern-horizontal-rule ((,class (:underline ,mono3))))
+   ;; The block's name is told from the line it sits on by its size, and
+   ;; takes the line's colour and weight: org-modern's light thins the
+   ;; strokes until the same grey reads a step darker.  The size is
+   ;; org-modern's own, restated, since a theme's spec takes the place of
+   ;; the face's whole definition.
+   `(org-modern-block-name ((,class (:height 0.8))))
 
    ;; org-dayflow -- the dates are what a week is told by, so they carry
    ;; the colour and the columns carry none.  The days and the month in the
